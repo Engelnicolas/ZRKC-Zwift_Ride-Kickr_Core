@@ -4,6 +4,7 @@ import dev.kickzwift.protocol.Action
 import dev.kickzwift.protocol.RidingData
 import dev.kickzwift.protocol.TrainerTarget
 import dev.kickzwift.protocol.gear.FlywheelCadence
+import dev.kickzwift.protocol.gear.PowerGears
 import dev.kickzwift.protocol.gear.GearEngine
 import dev.kickzwift.protocol.gear.VirtualBike
 import dev.kickzwift.protocol.grade.GradeLimits
@@ -220,7 +221,9 @@ class RideSession(
 
     /**
      * Prend une mesure du trainer ; rend celle que retient la sortie : avec les vitesses par la
-     * puissance, la vitesse y est celle du vélo virtuel, pas celle que publie le KICKR.
+     * puissance, la vitesse y est celle du vélo virtuel. Sinon, celle de la roue d'après le
+     * volant (voir [wheelSpeed]). Celle que publie le KICKR ne sert que sans volant (FTMS) : elle
+     * change avec les consignes écrites, à volant égal.
      */
     fun onRidingData(received: RidingData): RidingData {
         val data =
@@ -229,7 +232,7 @@ class RideSession(
                 if (phase == RidePhase.RIDING) bike.advance(received.atMs, cadenceRpm, engine.ratio, currentGrade(), received.flywheelRaw)
                 received.copy(speedKmh = bike.speedKmh)
             } else {
-                received
+                wheelSpeed(received)
             }
         window.addLast(data)
         while (window.isNotEmpty() && data.atMs - window.first().atMs > config.powerWindowMs) window.removeFirst()
@@ -390,6 +393,14 @@ class RideSession(
         pauseReason = null
     }
 
+    // Volant brut lu comme des centièmes de tr/min côté roue : hypothèse (environ 305 par rpm de
+    // pédalage, soit un braquet physique de 3), à confirmer avec un capteur de vitesse.
+    private fun wheelSpeed(data: RidingData): RidingData {
+        val flywheel = data.flywheelRaw ?: return data
+        val wheelRpm = flywheel / FLYWHEEL_RAW_PER_WHEEL_RPM
+        return data.copy(speedKmh = wheelRpm * MIN_PER_H * PowerGears.WHEEL_M / M_PER_KM)
+    }
+
     private fun usesPowerGears() = config.powerGears && mode !is RideMode.Erg
 
     private fun clampGrade(pct: Double) = pct.coerceIn(config.gradeLimits.minPct, config.gradeLimits.maxPct)
@@ -399,5 +410,8 @@ class RideSession(
         const val MAX_GAP_MS = 3_000L
         const val KMH_PER_MPS = 3.6
         const val HUNDRED = 100.0
+        const val FLYWHEEL_RAW_PER_WHEEL_RPM = 100.0
+        const val MIN_PER_H = 60
+        const val M_PER_KM = 1_000
     }
 }

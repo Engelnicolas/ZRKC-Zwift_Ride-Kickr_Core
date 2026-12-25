@@ -116,6 +116,12 @@ sa sensibilité au bruit de la cadence : la boucle consigne ↔ volant oscillait
 la route. Le vélo repart arrêté au départ et à chaque reprise ; en
 pause et à la fin, consigne de 0 W. Le mode ERG des sorties n'est pas concerné.
 
+Sans les vitesses par la puissance (ERG, ou « Gears by » : KICKR), la vitesse affichée, la
+distance et le FIT sont ceux de la roue : `volant / 100 × 2,105 m × 60 / 1000` km/h, le volant
+brut étant lu comme des centièmes de tr/min (hypothèse, à confirmer avec un capteur de vitesse).
+La vitesse virtuelle du 0x03 n'est gardée que dans le journal : à volant égal, elle change avec
+les consignes écrites. En repli FTMS, sans volant, la vitesse publiée reste utilisée.
+
 ### FTMS, repli
 
 Service 0x1826, Indoor Bike Data 0x2AD2, point de contrôle 0x2AD9 (0x00 prise de contrôle,

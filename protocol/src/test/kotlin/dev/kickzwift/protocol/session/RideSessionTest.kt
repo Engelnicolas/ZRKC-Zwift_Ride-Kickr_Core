@@ -157,6 +157,14 @@ class RideSessionTest {
     }
 
     @Test
+    fun `sans les vitesses par la puissance - vitesse et distance d'apres le volant`() {
+        val s = riding()
+        repeat(2) { s.onRidingData(RidingData(150, 72, 11.6, null, it * 1_000L, flywheelRaw = 21_600)) }
+        assertEquals(27.28, s.snapshot(1_000).last!!.speedKmh, 0.01)
+        assertEquals(7.578, s.stats(1_000).distanceM, 0.001)
+    }
+
+    @Test
     fun `puissance - moyenne sur 3 s, moyenne et maximum de la sortie`() {
         val s = riding()
         s.onRidingData(data(0, powerW = 100, cadence = 0))
@@ -289,7 +297,8 @@ class RideSessionTest {
         val erg = powerRiding(RideMode.Erg(150))
         erg.onRidingData(pedal60(0))
         assertEquals(TrainerTarget.Erg(150), erg.target())
-        assertEquals(9.9, erg.snapshot(0).last!!.speedKmh, 0.0, "en ERG, la vitesse du trainer")
+        // 18 300 au volant, soit 183 tr/min à la roue de 2,105 m ; le trainer publie 9,9 km/h.
+        assertEquals(23.11, erg.snapshot(0).last!!.speedKmh, 0.01, "en ERG, la vitesse de la roue")
     }
 
     @Test
