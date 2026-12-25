@@ -4,8 +4,8 @@ import dev.kickzwift.protocol.Action
 import dev.kickzwift.protocol.RidingData
 import dev.kickzwift.protocol.TrainerTarget
 import dev.kickzwift.protocol.gear.FlywheelCadence
-import dev.kickzwift.protocol.gear.PowerGears
 import dev.kickzwift.protocol.gear.GearEngine
+import dev.kickzwift.protocol.gear.PowerGears
 import dev.kickzwift.protocol.gear.VirtualBike
 import dev.kickzwift.protocol.grade.GradeLimits
 import dev.kickzwift.protocol.grade.GradeProfile
