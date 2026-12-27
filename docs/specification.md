@@ -193,7 +193,7 @@ Aucun écran ne parle au Bluetooth : tout passe par le service, qui garde la sor
 |---|---|
 | Connexions (onglet) | Encart « My devices », une ligne par appareil : état, batterie, firmware, fréquence cardiaque, alerte verrou ; recherche, mémorisation, oubli ; « Préparer la sortie » |
 | Activités (onglet) | « Démarrer une activité » ; distance et temps du mois et de l'année en cours ; historique par mois, le plus récent en tête, avec la distance cumulée du mois : le mois en cours ouvert, les autres refermés ; dans un mois, la sortie la plus récente en tête (liseré à la couleur du mois, date et mode, temps, distance, puissance moyenne, commentaire) |
-| Activité | Bilan enregistré ; courbe de la sortie (puissance en ligne à la couleur du mois, fréquence cardiaque en ligne neutre, une seule échelle serrée sur les valeurs, sans partir de zéro, moyennes sur 30 s) ; commentaire modifiable ; suppression confirmée, qui emporte le FIT du téléphone (retrouvé par sa première mesure), pas les journaux ni une copie déjà envoyée à COROS |
+| Activité | Bilan enregistré ; courbe de la sortie sur une carte (puissance en ligne à la couleur du mois, fréquence cardiaque en ligne neutre, une seule échelle serrée sur les valeurs, sans partir de zéro, moyennes sur 30 s) ; commentaire modifiable ; suppression confirmée, qui emporte le FIT du téléphone (retrouvé par sa première mesure), pas les journaux ni une copie déjà envoyée à COROS |
 | Choix du mode | Pente libre, parcours GPX (import, aperçu, cinq derniers), ERG |
 | Sortie | Notifications des autres apps en haut, poussant l'écran vers le bas (8 s, trois au plus) ; capteurs prêts sur une ligne, sans leurs noms (« Sensors 4/4 ») ; vitesse engagée et nombre de vitesses sur une ligne (« 13 of 32 »), barre des rapports, puissance, cadence, vitesse, pente ou cible, temps (h:mm:ss), distance, fréquence cardiaque, vitesse brute du volant, profil GPX ; lecteur, Spotify d'abord (« artiste - titre » sur une ligne, qui défile si elle déborde : 2 s d'arrêt au bout, retour au début, 2 s d'arrêt ; lecture ou pause sur l'icône du bouton ; avancement du morceau relu toutes les 500 ms, barre touchée ou glissée pour avancer ou reculer ; boutons précédent, lecture/pause, suivant, volume − et +) ; boutons ± de la cible en ERG seulement, la pente libre se règle aux manettes ; Pause, Terminer (appui de 2 s, décompte 2, 1 sur le bouton) |
 | Bilan | Durée, distance, puissances, cadence, dénivelé, changements ; commentaire ; « Export for COROS », une fois par activité (bouton grisé ensuite, « Activity already sent to COROS ») ; partage du FIT, toujours écrit (complété à 21 000 octets au moins par des messages 0xFF00 que les lecteurs ignorent : COROS Training Hub refuserait les fichiers de moins de 20 Ko) |
@@ -205,7 +205,9 @@ cibles de 48 dp, Pause et Terminer compris ; état des appareils signalé par la
 texte en plus de la couleur ; vibration au changement de vitesse, désactivable ; notification
 permanente avec Pause et Arrêter. Interface en anglais seulement. Thème sombre : boutons et
 accents en rouge (esprit COROS), fonds noirs et gris neutres ; thème clair : boutons et accents
-en bleu électrique, aplats bleu clair (cartes, tuiles, barre de navigation) sur fond blanc ;
+en bleu électrique, un seul bleu clair pour tous les aplats (cartes, tuiles, encart des totaux,
+notifications, barre de navigation) sur fond blanc, ce qui est posé dessus en blanc ; logo,
+boutons principaux grisés et interrupteurs coupés dans ces mêmes bleus ;
 pastille « prêt » en vert. Logo discret en haut à gauche des onglets, qui ouvre les réglages : il
 entre en fondu en finissant un quart de tour à l'ouverture de l'app et avance d'une dent à chaque
 toucher. Menu des réglages dépouillé : une ligne de texte par page (nom, résumé), séparées par un

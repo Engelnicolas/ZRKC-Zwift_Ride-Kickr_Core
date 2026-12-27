@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -75,6 +76,7 @@ import dev.kickzwift.app.ui.common.ProfileChart
 import dev.kickzwift.app.ui.common.StatusDot
 import dev.kickzwift.app.ui.common.Stepper
 import dev.kickzwift.app.ui.common.actionText
+import dev.kickzwift.app.ui.onAplat
 import dev.kickzwift.protocol.Action
 import dev.kickzwift.protocol.LinkState
 import dev.kickzwift.protocol.session.PauseReason
@@ -455,6 +457,8 @@ private fun MediaButton(
         onClick = onClick,
         modifier = Modifier.sizeIn(minWidth = 56.dp, minHeight = 56.dp).clearAndSetSemantics { contentDescription = label },
         contentPadding = PaddingValues(0.dp),
+        // Sur l'aplat du lecteur : blanc en thème clair.
+        colors = ButtonDefaults.filledTonalButtonColors(containerColor = onAplat(MaterialTheme.colorScheme.secondaryContainer)),
     ) {
         Box(Modifier.size(MEDIA_ICON), contentAlignment = Alignment.Center) { icon() }
     }

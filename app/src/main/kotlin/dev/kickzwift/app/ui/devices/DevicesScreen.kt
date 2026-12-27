@@ -43,6 +43,7 @@ import dev.kickzwift.app.ui.common.HelpText
 import dev.kickzwift.app.ui.common.StatusDot
 import dev.kickzwift.app.ui.common.kindLabel
 import dev.kickzwift.app.ui.common.linkLabel
+import dev.kickzwift.app.ui.mainButtonColors
 import dev.kickzwift.ble.scan.ScannedDevice
 import dev.kickzwift.protocol.device.DeviceKind
 
@@ -130,7 +131,7 @@ private fun PrepareButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
+    Button(onClick = onClick, enabled = enabled, colors = mainButtonColors(), modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
         Text(stringResource(R.string.devices_prepare))
     }
     if (!enabled) HelpText(stringResource(R.string.devices_prepare_hint))

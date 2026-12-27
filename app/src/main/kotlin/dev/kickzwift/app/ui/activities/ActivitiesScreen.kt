@@ -49,7 +49,9 @@ import dev.kickzwift.app.data.MonthActivities
 import dev.kickzwift.app.data.Total
 import dev.kickzwift.app.ui.common.Format
 import dev.kickzwift.app.ui.common.HelpText
+import dev.kickzwift.app.ui.mainButtonColors
 import dev.kickzwift.app.ui.monthAccent
+import dev.kickzwift.app.ui.onAplat
 import java.time.YearMonth
 
 /**
@@ -76,6 +78,7 @@ fun ActivitiesScreen(
                     onPrepare()
                 },
                 enabled = ui.canStart,
+                colors = mainButtonColors(),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
             ) { Text(stringResource(R.string.activities_start)) }
             if (!ui.canStart) HelpText(stringResource(R.string.devices_prepare_hint))
@@ -202,7 +205,7 @@ private fun ActivityRow(
                         overflow = TextOverflow.Ellipsis,
                         modifier =
                             Modifier
-                                .background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.small)
+                                .background(onAplat(MaterialTheme.colorScheme.primaryContainer), MaterialTheme.shapes.small)
                                 .padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }

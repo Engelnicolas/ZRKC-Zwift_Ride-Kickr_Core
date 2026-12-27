@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,7 +48,8 @@ internal fun chartScale(points: List<CurvePoint>): IntRange {
 /**
  * Puissance en ligne à la couleur du mois et fréquence cardiaque en ligne neutre, sur une seule
  * échelle : watts et bpm tiennent dans les mêmes valeurs, sans second axe. L'échelle ne part pas
- * de zéro, d'où des lignes sans aplat : une surface ferait lire une hauteur qui n'existe pas.
+ * de zéro, d'où des lignes sans surface dessous : elle ferait lire une hauteur qui n'existe pas.
+ * Le tout sur une carte, l'aplat commun aux autres blocs de l'app.
  */
 @Composable
 fun RideCurveChart(
@@ -65,25 +68,24 @@ fun RideCurveChart(
         } else {
             stringResource(R.string.activity_chart_description_power, maxPower)
         }
-    Column(
-        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            LegendItem(accent, stringResource(R.string.activity_chart_power))
-            if (hasHeartRate) LegendItem(MaterialTheme.colorScheme.onSurface, stringResource(R.string.activity_chart_heart_rate))
-        }
-        Row(Modifier.fillMaxWidth().height(CHART_HEIGHT)) {
-            Box(Modifier.width(SCALE_WIDTH).fillMaxHeight()) {
-                ScaleLabel(scale.last, Alignment.TopStart)
-                ScaleLabel((scale.first + scale.last) / 2, Alignment.CenterStart)
-                ScaleLabel(scale.first, Alignment.BottomStart)
+    Card(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description }) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                LegendItem(accent, stringResource(R.string.activity_chart_power))
+                if (hasHeartRate) LegendItem(MaterialTheme.colorScheme.onSurface, stringResource(R.string.activity_chart_heart_rate))
             }
-            Plot(points, scale, accent, Modifier.weight(1f).fillMaxHeight())
-        }
-        Row(Modifier.fillMaxWidth().padding(start = SCALE_WIDTH), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(Format.trackTime(0), style = MaterialTheme.typography.labelSmall, color = muted)
-            Text(Format.trackTime(durationMs), style = MaterialTheme.typography.labelSmall, color = muted)
+            Row(Modifier.fillMaxWidth().height(CHART_HEIGHT)) {
+                Box(Modifier.width(SCALE_WIDTH).fillMaxHeight()) {
+                    ScaleLabel(scale.last, Alignment.TopStart)
+                    ScaleLabel((scale.first + scale.last) / 2, Alignment.CenterStart)
+                    ScaleLabel(scale.first, Alignment.BottomStart)
+                }
+                Plot(points, scale, accent, Modifier.weight(1f).fillMaxHeight())
+            }
+            Row(Modifier.fillMaxWidth().padding(start = SCALE_WIDTH), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(Format.trackTime(0), style = MaterialTheme.typography.labelSmall, color = muted)
+                Text(Format.trackTime(durationMs), style = MaterialTheme.typography.labelSmall, color = muted)
+            }
         }
     }
 }
@@ -121,7 +123,8 @@ private fun Plot(
 ) {
     val grid = MaterialTheme.colorScheme.outlineVariant
     val heartRate = MaterialTheme.colorScheme.onSurface
-    val ring = MaterialTheme.colorScheme.surface
+    // Contour de la fréquence cardiaque à la couleur de la carte : pas de halo sur l'aplat.
+    val ring = CardDefaults.cardColors().containerColor
     Canvas(modifier) {
         fun x(i: Int) = size.width * i / (points.size - 1)
 

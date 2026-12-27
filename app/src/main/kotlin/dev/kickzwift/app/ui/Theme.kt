@@ -1,9 +1,16 @@
 package dev.kickzwift.app.ui
 
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import java.time.YearMonth
 
@@ -65,17 +72,19 @@ private val Dark =
         outlineVariant = Color(0xFF3A3A3A),
     )
 
+// Thème clair : un seul bleu pour tous les aplats (cartes, tuiles, encart des totaux, notifications,
+// bandeaux, barre de navigation) sur fond blanc. Ce qui est posé sur un aplat est blanc : [onAplat].
+private val Aplat = Color(0xFFDAE9FA)
+
 private val Light =
     lightColorScheme(
         primary = ElectricBlue,
         onPrimary = Color.White,
-        // Plus soutenu que les aplats, pour que l'encart des totaux s'en détache.
-        primaryContainer = Color(0xFFC9D9FF),
+        primaryContainer = Aplat,
         onPrimaryContainer = Color(0xFF001A57),
         secondary = Color(0xFF5E5E5E),
         onSecondary = Color.White,
-        // Aplats bleu clair (cartes, tuiles, bandeaux, barre de navigation) ; fond de page blanc.
-        secondaryContainer = Color(0xFFCFE3F8),
+        secondaryContainer = Aplat,
         onSecondaryContainer = Color(0xFF1A1A1A),
         tertiary = Color(0xFF8A5100),
         onTertiary = Color.White,
@@ -85,16 +94,61 @@ private val Light =
         onBackground = Color(0xFF1A1A1A),
         surface = Color.White,
         onSurface = Color(0xFF1A1A1A),
-        surfaceVariant = Color(0xFFDDEBFA),
+        surfaceVariant = Aplat,
         onSurfaceVariant = Color(0xFF3D4651),
         surfaceContainerLowest = Color.White,
-        surfaceContainerLow = Color(0xFFF2F7FD),
-        surfaceContainer = Color(0xFFEAF2FC),
-        surfaceContainerHigh = Color(0xFFE2EEFB),
-        surfaceContainerHighest = Color(0xFFDAE9FA),
+        surfaceContainerLow = Aplat,
+        surfaceContainer = Aplat,
+        surfaceContainerHigh = Aplat,
+        surfaceContainerHighest = Aplat,
         outline = Color(0xFF767676),
         outlineVariant = Color(0xFFB9CDE3),
     )
+
+private val LocalDark = staticCompositionLocalOf { true }
+
+/**
+ * Fond d'un élément posé sur un aplat : onglet choisi, bouton du lecteur, étiquette du mode.
+ * En clair, blanc, puisque tous les aplats ont le même bleu ; en sombre, [dark], inchangé.
+ */
+@Composable
+@ReadOnlyComposable
+fun onAplat(dark: Color): Color = byTheme(dark = dark, light = MaterialTheme.colorScheme.surface)
+
+/** [dark] en thème sombre, [light] en thème clair. */
+@Composable
+@ReadOnlyComposable
+fun byTheme(
+    dark: Color,
+    light: Color,
+): Color = if (LocalDark.current) dark else light
+
+/**
+ * Bouton principal (« Prepare the ride », « Start an activity »). En clair, grisé, il garde les
+ * bleus de l'app : l'aplat, et un texte bleu nuit atténué. En sombre, le grisé de Material.
+ */
+@Composable
+fun mainButtonColors(): ButtonColors {
+    val c = MaterialTheme.colorScheme
+    return ButtonDefaults.buttonColors(
+        disabledContainerColor = byTheme(dark = c.onSurface.copy(alpha = DISABLED_FILL), light = c.primaryContainer),
+        disabledContentColor =
+            byTheme(dark = c.onSurface.copy(alpha = DISABLED_TEXT), light = c.onPrimaryContainer.copy(alpha = DISABLED_TEXT_LIGHT)),
+    )
+}
+
+/** Interrupteur des réglages. En clair, coupé, pastille et bord bleu électrique sur l'aplat. */
+@Composable
+fun settingSwitchColors(): SwitchColors {
+    val c = MaterialTheme.colorScheme
+    val off = byTheme(dark = c.outline, light = c.primary)
+    return SwitchDefaults.colors(uncheckedThumbColor = off, uncheckedBorderColor = off)
+}
+
+// Opacités du grisé de Material 3, reprises en sombre ; texte un peu plus lisible en clair.
+private const val DISABLED_FILL = 0.12f
+private const val DISABLED_TEXT = 0.38f
+private const val DISABLED_TEXT_LIGHT = 0.55f
 
 /** Thème Material 3, sombre par défaut ; clair ou système dans les réglages. */
 @Composable
@@ -102,8 +156,10 @@ fun KickZwiftTheme(
     dark: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = if (dark) Dark else Light,
-        content = content,
-    )
+    CompositionLocalProvider(LocalDark provides dark) {
+        MaterialTheme(
+            colorScheme = if (dark) Dark else Light,
+            content = content,
+        )
+    }
 }

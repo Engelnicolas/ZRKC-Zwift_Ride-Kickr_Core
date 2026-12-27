@@ -58,6 +58,7 @@ import dev.kickzwift.app.ui.common.actionText
 import dev.kickzwift.app.ui.common.buttonLabel
 import dev.kickzwift.app.ui.common.gestureLabel
 import dev.kickzwift.app.ui.common.shareFile
+import dev.kickzwift.app.ui.settingSwitchColors
 import dev.kickzwift.protocol.Button
 import dev.kickzwift.protocol.Gesture
 import dev.kickzwift.protocol.coros.CorosUpload
@@ -502,7 +503,7 @@ private fun SwitchRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = onChange, colors = settingSwitchColors())
     }
 }
 

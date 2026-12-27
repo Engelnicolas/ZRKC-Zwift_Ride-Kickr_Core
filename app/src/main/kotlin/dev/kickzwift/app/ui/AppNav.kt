@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -184,7 +185,8 @@ private fun LogoBar(
         Icon(
             ImageVector.vectorResource(R.drawable.ic_logo),
             contentDescription = label,
-            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = LOGO_ALPHA),
+            // Gris en sombre, bleu électrique en clair, aussi discrets l'un que l'autre.
+            tint = byTheme(dark = MaterialTheme.colorScheme.onSurface, light = MaterialTheme.colorScheme.primary).copy(alpha = LOGO_ALPHA),
             modifier =
                 Modifier
                     .clip(CircleShape)
@@ -255,5 +257,6 @@ private fun androidx.compose.foundation.layout.RowScope.Tab(
         onClick = { if (current != target) nav.navigate(target) { popUpTo(Routes.DEVICES) } },
         icon = { Icon(icon, contentDescription = null) },
         label = { Text(stringResource(label)) },
+        colors = NavigationBarItemDefaults.colors(indicatorColor = onAplat(MaterialTheme.colorScheme.secondaryContainer)),
     )
 }

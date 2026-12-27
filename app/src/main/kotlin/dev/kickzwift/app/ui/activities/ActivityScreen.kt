@@ -98,7 +98,6 @@ private fun Details(
     if (a.mode != ActivityMode.ERG) StatLine(stringResource(R.string.summary_elevation), Format.elevation(a.elevationGainM, imperial))
     StatLine(stringResource(R.string.summary_shifts), a.shifts.toString())
     a.curve?.takeIf { it.points.size >= 2 }?.let { curve ->
-        HorizontalDivider()
         RideCurveChart(curve, a.durationMs, monthAccent(a.startMonth(ZoneId.systemDefault())))
     }
     HorizontalDivider()
