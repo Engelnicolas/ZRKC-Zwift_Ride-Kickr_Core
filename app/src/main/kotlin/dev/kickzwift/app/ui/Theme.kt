@@ -7,10 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import java.time.YearMonth
 
-// Rouge dans l'esprit COROS pour les boutons et les accents, gris neutres pour les fonds :
-// aucune teinte violette héritée du thème Material par défaut.
+// Boutons et accents : rouge dans l'esprit COROS en sombre, bleu électrique en clair, assorti aux
+// aplats bleu clair. Aucune teinte violette héritée du thème Material par défaut.
 private val Red = Color(0xFFE4002B)
-private val RedDark = Color(0xFFC8102E)
+private val ElectricBlue = Color(0xFF0057FF)
 
 /** Pastille « prêt » : vert, pour ne pas confondre avec le rouge des boutons et des pertes. */
 val ReadyGreen = Color(0xFF43A047)
@@ -67,13 +67,15 @@ private val Dark =
 
 private val Light =
     lightColorScheme(
-        primary = RedDark,
+        primary = ElectricBlue,
         onPrimary = Color.White,
-        primaryContainer = Color(0xFFFFDAD6),
-        onPrimaryContainer = Color(0xFF410006),
+        // Plus soutenu que les aplats, pour que l'encart des totaux s'en détache.
+        primaryContainer = Color(0xFFC9D9FF),
+        onPrimaryContainer = Color(0xFF001A57),
         secondary = Color(0xFF5E5E5E),
         onSecondary = Color.White,
-        secondaryContainer = Color(0xFFE6E6E6),
+        // Aplats bleu clair (cartes, tuiles, bandeaux, barre de navigation) ; fond de page blanc.
+        secondaryContainer = Color(0xFFCFE3F8),
         onSecondaryContainer = Color(0xFF1A1A1A),
         tertiary = Color(0xFF8A5100),
         onTertiary = Color.White,
@@ -83,15 +85,15 @@ private val Light =
         onBackground = Color(0xFF1A1A1A),
         surface = Color.White,
         onSurface = Color(0xFF1A1A1A),
-        surfaceVariant = Color(0xFFEEEEEE),
-        onSurfaceVariant = Color(0xFF444444),
+        surfaceVariant = Color(0xFFDDEBFA),
+        onSurfaceVariant = Color(0xFF3D4651),
         surfaceContainerLowest = Color.White,
-        surfaceContainerLow = Color(0xFFF7F7F7),
-        surfaceContainer = Color(0xFFF1F1F1),
-        surfaceContainerHigh = Color(0xFFEBEBEB),
-        surfaceContainerHighest = Color(0xFFE4E4E4),
+        surfaceContainerLow = Color(0xFFF2F7FD),
+        surfaceContainer = Color(0xFFEAF2FC),
+        surfaceContainerHigh = Color(0xFFE2EEFB),
+        surfaceContainerHighest = Color(0xFFDAE9FA),
         outline = Color(0xFF767676),
-        outlineVariant = Color(0xFFC8C8C8),
+        outlineVariant = Color(0xFFB9CDE3),
     )
 
 /** Thème Material 3, sombre par défaut ; clair ou système dans les réglages. */

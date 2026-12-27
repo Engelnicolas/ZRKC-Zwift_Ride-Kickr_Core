@@ -203,9 +203,13 @@ Règles : écran allumé pendant la sortie, pause comprise, même avec une autre
 plan (verrou d'écran du service) ; portrait ou paysage ; thème sombre par défaut ;
 cibles de 48 dp, Pause et Terminer compris ; état des appareils signalé par la forme et le
 texte en plus de la couleur ; vibration au changement de vitesse, désactivable ; notification
-permanente avec Pause et Arrêter. Interface en anglais seulement. Boutons et accents en rouge
-(esprit COROS), fonds neutres, noirs en thème sombre ; pastille « prêt » en vert ; logo discret
-en haut à droite de chaque écran. Durées en heures, minutes et secondes.
+permanente avec Pause et Arrêter. Interface en anglais seulement. Thème sombre : boutons et
+accents en rouge (esprit COROS), fonds noirs et gris neutres ; thème clair : boutons et accents
+en bleu électrique, aplats bleu clair (cartes, tuiles, barre de navigation) sur fond blanc ;
+pastille « prêt » en vert. Logo discret en haut à gauche des onglets, qui ouvre les réglages : il
+entre en fondu en finissant un quart de tour à l'ouverture de l'app et avance d'une dent à chaque
+toucher. Menu des réglages dépouillé : une ligne de texte par page (nom, résumé), séparées par un
+filet, sans fond ni chevron. Durées en heures, minutes et secondes.
 
 ## Persistance
 

@@ -11,15 +11,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.ListItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -35,11 +37,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -68,46 +70,74 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 /**
- * Écran Réglages : le menu des pages, chacune ouverte par [onOpen] dans [SettingsPageScreen],
- * puis le bouton du support et le numéro du build.
+ * Écran Réglages, très dépouillé : le titre, une ligne de texte par page, chacune ouverte par
+ * [onOpen] dans [SettingsPageScreen] et séparée de la suivante par un filet ; ni fond, ni chevron.
+ * En bas, le lien du support et le numéro du build.
  */
 @Composable
 fun SettingsScreen(onOpen: (SettingsPage) -> Unit) {
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        item { Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineSmall) }
-        items(SettingsPage.entries, key = { it.route }) { page ->
-            ListItem(
-                headlineContent = { Text(stringResource(page.title)) },
-                supportingContent = { Text(stringResource(page.summary)) },
-                trailingContent = { Text("›", style = MaterialTheme.typography.titleLarge) },
-                modifier = Modifier.clip(MaterialTheme.shapes.small).clickable { onOpen(page) },
+    LazyColumn(contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp)) {
+        item {
+            Text(
+                stringResource(R.string.settings_title),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.padding(bottom = 16.dp),
             )
+        }
+        itemsIndexed(SettingsPage.entries, key = { _, page -> page.route }) { index, page ->
+            if (index > 0) HorizontalDivider(thickness = Dp.Hairline, color = MaterialTheme.colorScheme.outlineVariant)
+            MenuRow(stringResource(page.title), stringResource(page.summary)) { onOpen(page) }
         }
         item { SupportFooter() }
     }
 }
 
-/** Bouton du support (e-mail, version en objet), puis version, numéro et date du build en petit. */
+/** Une entrée du menu : le nom de la page, son résumé en petit et en retrait de couleur. */
+@Composable
+private fun MenuRow(
+    title: String,
+    summary: String,
+    onClick: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(title, style = MaterialTheme.typography.bodyLarge)
+        Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Lien du support (e-mail, version en objet), puis version, numéro et date du build en petit. */
 @Composable
 private fun SupportFooter() {
     val context = LocalContext.current
     val email = stringResource(R.string.support_email)
     val subject = stringResource(R.string.app_name) + " " + BuildConfig.VERSION_NAME
-    Column(Modifier.fillMaxWidth().padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = {
-            val intent = Intent(Intent.ACTION_SENDTO, "mailto:$email".toUri()).putExtra(Intent.EXTRA_SUBJECT, subject)
-            // Aucune app de messagerie : rien à ouvrir.
-            try {
-                context.startActivity(intent)
-            } catch (_: ActivityNotFoundException) {
-            }
-        }) {
-            Text(stringResource(R.string.settings_email_support))
-        }
+    Column(Modifier.fillMaxWidth().padding(top = 32.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            stringResource(R.string.settings_email_support),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier =
+                Modifier
+                    .clickable {
+                        val intent = Intent(Intent.ACTION_SENDTO, "mailto:$email".toUri()).putExtra(Intent.EXTRA_SUBJECT, subject)
+                        // Aucune app de messagerie : rien à ouvrir.
+                        try {
+                            context.startActivity(intent)
+                        } catch (_: ActivityNotFoundException) {
+                        }
+                    }.heightIn(min = 48.dp)
+                    .wrapContentHeight(Alignment.CenterVertically),
+        )
         Text(
             stringResource(R.string.settings_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, BuildConfig.BUILD_DATE),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
         )
     }
 }

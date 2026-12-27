@@ -97,7 +97,7 @@ fun ActivitiesScreen(
     }
 }
 
-/** Distance et temps du mois et de l'année en cours, en rouge sur l'encart. */
+/** Distance et temps du mois et de l'année en cours, sur l'encart à la couleur des boutons. */
 @Composable
 private fun TotalsCard(
     totals: ActivityTotals,

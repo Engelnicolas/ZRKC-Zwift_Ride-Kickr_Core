@@ -1,5 +1,8 @@
 package dev.kickzwift.app.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -22,9 +25,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -58,6 +67,7 @@ import dev.kickzwift.app.ui.settings.SettingsViewModel
 import dev.kickzwift.app.ui.summary.SummaryScreen
 import dev.kickzwift.app.ui.summary.SummaryViewModel
 import dev.kickzwift.protocol.session.RidePhase
+import kotlinx.coroutines.launch
 
 /**
  * Une seule activité, Navigation Compose. L'app s'ouvre sur Connexions ; la phase de la sortie
@@ -72,13 +82,14 @@ fun AppNav(c: AppContainer) {
     val session by c.session.state.collectAsStateWithLifecycle()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
+    val logoIntro = rememberSaveable { mutableStateOf(true) }
 
     LaunchedEffect(session.snapshot.phase, route) { follow(nav, session.snapshot.phase, route) }
 
     Scaffold(
         topBar = {
             if (route in TAB_ROUTES) {
-                LogoBar(onClick = { if (route != Routes.SETTINGS) nav.navigate(Routes.SETTINGS) { popUpTo(Routes.DEVICES) } })
+                LogoBar(logoIntro) { if (route != Routes.SETTINGS) nav.navigate(Routes.SETTINGS) { popUpTo(Routes.DEVICES) } }
             }
         },
         bottomBar = {
@@ -140,10 +151,30 @@ private fun NavGraphBuilder.settings(
     }
 }
 
-/** Logo en haut à gauche, à peine plus clair que le fond ; le toucher ouvre les réglages. */
+/**
+ * Logo en haut à gauche, à peine plus clair que le fond ; le toucher ouvre les réglages.
+ * À l'ouverture de l'app, il apparaît en fondu en finissant un quart de tour ; à chaque toucher,
+ * il avance d'une dent. Le pignon a quatre dents : après un quart de tour, il retrouve exactement
+ * son dessin. [intro], tenu par AppNav, passe à faux dès la première entrée : elle ne se rejoue ni
+ * au retour de l'écran Sortie, ni quand l'écran tourne.
+ */
 @Composable
-private fun LogoBar(onClick: () -> Unit) {
+private fun LogoBar(
+    intro: MutableState<Boolean>,
+    onClick: () -> Unit,
+) {
     val label = stringResource(R.string.tab_settings)
+    val playIntro = remember { intro.value }
+    val turn = remember { Animatable(if (playIntro) -LOGO_TOOTH_DEGREES else 0f) }
+    val fade = remember { Animatable(if (playIntro) 0f else 1f) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) {
+        if (playIntro) {
+            intro.value = false
+            launch { fade.animateTo(1f, tween(LOGO_INTRO_MS)) }
+            turn.animateTo(0f, tween(LOGO_INTRO_MS, easing = FastOutSlowInEasing))
+        }
+    }
     Box(
         Modifier
             .fillMaxWidth()
@@ -157,9 +188,22 @@ private fun LogoBar(onClick: () -> Unit) {
             modifier =
                 Modifier
                     .clip(CircleShape)
-                    .clickable(onClick = onClick)
-                    .padding(4.dp)
-                    .size(LOGO_SIZE),
+                    .clickable {
+                        // Une dent de plus à chaque toucher, même s'il arrive pendant le tour précédent.
+                        scope.launch {
+                            turn.animateTo(turn.targetValue + LOGO_TOOTH_DEGREES, tween(LOGO_TAP_MS, easing = FastOutSlowInEasing))
+                        }
+                        onClick()
+                    }.padding(4.dp)
+                    .size(LOGO_SIZE)
+                    .graphicsLayer {
+                        rotationZ = turn.value
+                        alpha = fade.value
+                        // Très léger grossissement pendant l'entrée : 94 % au départ, 100 % à l'arrivée.
+                        val grow = 1f - LOGO_INTRO_SHRINK * (1f - fade.value)
+                        scaleX = grow
+                        scaleY = grow
+                    },
         )
     }
 }
@@ -184,6 +228,12 @@ private fun follow(
 private val TAB_ROUTES = setOf(Routes.DEVICES, Routes.ACTIVITIES, Routes.SETTINGS)
 
 private const val LOGO_ALPHA = 0.22f
+
+// Un quart de tour : l'écart entre deux des quatre dents du pignon.
+private const val LOGO_TOOTH_DEGREES = 90f
+private const val LOGO_INTRO_MS = 900
+private const val LOGO_TAP_MS = 600
+private const val LOGO_INTRO_SHRINK = 0.06f
 
 // Trois fois le pignon de la version précédente (22 dp visibles dans une icône de 40 dp).
 private val LOGO_SIZE = 66.dp
